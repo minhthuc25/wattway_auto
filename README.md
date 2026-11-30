@@ -175,7 +175,7 @@ The payment system is a mock: every third request is denied, counting from when 
 
 ### Parameters for Test Drives
 
-Test drives are booked in one-hour slots, and each vehicle can have one test drive per slot. A taken slot returns `409`. Sold-out vehicles can still be test-driven. Cancelling frees the slot.
+Test drives are booked in one-hour slots, and each vehicle can have one test drive per slot. A customer can have one scheduled test drive per vehicle. A taken slot or a second booking returns `409`. Sold-out vehicles can still be test-driven. Cancelling frees the slot and allows a new booking.
 
 | Parameter | Values |
 |---|---|

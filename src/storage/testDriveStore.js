@@ -19,6 +19,16 @@ export async function getTestDrive(id) {
   return rows[0] ?? null;
 }
 
+export async function hasScheduledTestDrive(userId, vehicleId) {
+  const { rows } = await db.query(
+    `SELECT EXISTS (
+       SELECT 1 FROM test_drives WHERE user_id = $1 AND vehicle_id = $2 AND status = 'SCHEDULED'
+     ) AS scheduled`,
+    [userId, vehicleId]
+  );
+  return rows[0].scheduled;
+}
+
 export async function createTestDrive(userId, vehicleId, type, scheduledAt, address) {
   const { rows } = await db.query(
     `INSERT INTO test_drives (user_id, vehicle_id, type, scheduled_at, address) VALUES ($1, $2, $3, $4, $5)
