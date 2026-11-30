@@ -1,14 +1,16 @@
 import { db } from './db.js';
 
 const TEST_DRIVE_FIELDS = 'id, user_id AS "userId", vehicle_id AS "vehicleId", type, scheduled_at AS "scheduledAt", address, status, created_at AS "createdAt"';
+// also select the vehicle name so lists can show which car each test drive is for
+const VEHICLE_NAME = `(SELECT year || ' ' || make || ' ' || model FROM vehicles WHERE vehicles.id = test_drives.vehicle_id) AS "vehicleName"`;
 
 export async function listTestDrives(userId) {
-  const { rows } = await db.query(`SELECT ${TEST_DRIVE_FIELDS} FROM test_drives WHERE user_id = $1 ORDER BY scheduled_at`, [userId]);
+  const { rows } = await db.query(`SELECT ${TEST_DRIVE_FIELDS}, ${VEHICLE_NAME} FROM test_drives WHERE user_id = $1 ORDER BY scheduled_at`, [userId]);
   return rows;
 }
 
 export async function listAllTestDrives() {
-  const { rows } = await db.query(`SELECT ${TEST_DRIVE_FIELDS} FROM test_drives ORDER BY scheduled_at`);
+  const { rows } = await db.query(`SELECT ${TEST_DRIVE_FIELDS}, ${VEHICLE_NAME} FROM test_drives ORDER BY scheduled_at`);
   return rows;
 }
 
