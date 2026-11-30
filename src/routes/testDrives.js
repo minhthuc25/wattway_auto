@@ -15,7 +15,6 @@ router.post('/', async (req, res) => {
 
   const { problem, testDrive } = await bookTestDrive(req.user.id, req.body);
   if (problem === 'vehicle_not_found') return res.status(404).json({ error: 'Vehicle not found' });
-  if (problem === 'vehicle_unavailable') return res.status(409).json({ error: 'This vehicle is no longer available' });
   if (problem === 'slot_taken') return res.status(409).json({ error: 'This time slot is already booked for this vehicle' });
   res.status(201).json({ data: testDrive });
 });

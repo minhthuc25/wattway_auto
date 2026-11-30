@@ -14,7 +14,6 @@ export async function getTestDrivesFor(user) {
 export async function bookTestDrive(userId, { vehicleId, type, scheduledAt, address }) {
   const vehicle = await getVehicle(vehicleId);
   if (!vehicle) return { problem: 'vehicle_not_found' };
-  if (vehicle.quantity === 0) return { problem: 'vehicle_unavailable' };
 
   const testDrive = await createTestDrive(userId, vehicleId, type, scheduledAt, type === 'at_home' ? address : null); // virtual drives have no address
   if (!testDrive) return { problem: 'slot_taken' };

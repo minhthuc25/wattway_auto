@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Test cases for the back-end API. Start the server first, then run: bash tests/curl-tests.sh
 # Each test prints what it expects, then the response body and its HTTP status (000 = the server could not be reached or did not answer within 60 seconds).
-# To test locally, use: BASE=https://localhost:3000 bash tests/curl-tests.sh
+# To test locally, use: BASE=http://localhost:3000 bash tests/curl-tests.sh
 
 BASE=${BASE:-https://wattway-auto.onrender.com}
 JSON='Content-Type: application/json'
