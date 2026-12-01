@@ -173,6 +173,24 @@ export function validateChat(body) {
   return null;
 }
 
+export function validateMatch(body) {
+  if (!isObject(body)) return 'Request body must be a JSON object';
+  if (typeof body.commuteKm !== 'number' || !(body.commuteKm > 0) || body.commuteKm > 1000) return 'commuteKm must be a number of km from 1 to 1000';
+  if (!['yes', 'no'].includes(body.homeCharging)) return 'homeCharging must be "yes" or "no"';
+  if (!['city', 'highway', 'rural', 'mixed'].includes(body.drivingStyle)) return 'drivingStyle must be "city", "highway", "rural" or "mixed"';
+  if (body.budget !== undefined && (typeof body.budget !== 'number' || !(body.budget > 0))) return 'budget must be a positive number';
+  if (body.bodyType !== undefined && !['sedan', 'suv', 'hatchback', 'truck'].includes(body.bodyType)) {
+    return 'bodyType must be "sedan", "suv", "hatchback" or "truck"';
+  }
+  if (body.passengers !== undefined && !['1-2', '3-4', '5+'].includes(body.passengers)) return 'passengers must be "1-2", "3-4" or "5+"';
+  if (body.priority !== undefined && !['comfort', 'performance', 'cost', 'emissions'].includes(body.priority)) {
+    return 'priority must be "comfort", "performance", "cost" or "emissions"';
+  }
+  if (body.notes !== undefined && (typeof body.notes !== 'string' || body.notes.length > 200)) return 'notes must be text of at most 200 characters';
+
+  return null;
+}
+
 export function validateSalesReport({ year }) {
   if (year === undefined || year === '') return 'Missing required parameter: year';
   if (!Number.isInteger(Number(year))) return 'year must be an integer';

@@ -31,7 +31,7 @@ All are optional (the API runs locally without any of them).
 | Variable | Purpose | Default |
 |---|---|---|
 | `DATABASE_URL` | Connection string of a hosted PostgreSQL database, e.g. Neon | Uses local database in `db/pgdata` |
-| `GEMINI_API_KEY` | Google AI Studio key for the chatbot | The chatbot returns `503` while everything else works |
+| `GEMINI_API_KEY` | Google AI Studio key for the chatbot and smart matching | Both return `503` if not configured, but everything else still works |
 | `PORT` | Port the server listens on | `3000` |
 
 To set them before starting the server:
@@ -71,6 +71,7 @@ GEMINI_API_KEY='<your key>'
 | PATCH | `/api/test-drives/:id` | Logged in | Cancel your test drive (admins can cancel any) |
 | GET | `/api/loan?price=&downPayment=&rate=&months=` | Public | Monthly payment estimate for a loan |
 | POST | `/api/chat` | Public | Ask the chatbot a question |
+| POST | `/api/match` | Public | Find the in-stock vehicles that best match a customer's driving |
 | GET | `/api/analytics/sales?year=value` | Admin | Vehicles sold each month of a year |
 | GET | `/api/analytics/usage` | Admin | Views, cart additions and purchases per vehicle |
 
@@ -209,6 +210,23 @@ The chatbot knows the current inventory and the website's pages, and links to th
 | `history` | Optional list of up to 10 earlier messages, each `{ "from": "user" or "bot", "text": "..." }`, with at most 300 characters for `user` and 3000 for `bot` |
 
 The reply is in `data.reply`. If the chatbot can't be reached, the response is `502`.
+
+### Parameters for Smart Matching
+
+Vehicles that are sold out, over the budget or of another body type are left out first. Gemini then picks up to 3 of the rest.
+
+| Parameter | Values |
+|---|---|
+| `commuteKm` | Daily driving distance in km, from 1 to 1000, required |
+| `homeCharging` | `yes` or `no`, required |
+| `drivingStyle` | `city`, `highway`, `rural` or `mixed`, required |
+| `budget` | Optional highest price in dollars |
+| `bodyType` | Optional `sedan`, `suv`, `hatchback` or `truck` |
+| `passengers` | Optional `1-2`, `3-4` or `5+` |
+| `priority` | Optional `comfort`, `performance`, `cost` or `emissions` |
+| `notes` | Optional text about the customer's needs, at most 200 characters |
+
+Returns a list of `{ vehicle, reason }`, best match first, or an empty list if no vehicle fits. If Gemini can't be reached, the response is `502`.
 
 ### Parameters for Analytics Reports
 

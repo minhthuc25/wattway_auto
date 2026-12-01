@@ -189,3 +189,12 @@ curl -s -m 60 -w "$STATUS" -X DELETE "$BASE/api/sessions/current" -H "Authorizat
 
 echo "== T46 Use the token after logging out (expect 401)"
 curl -s -m 60 -w "$STATUS" "$BASE/api/users/me" -H "Authorization: Bearer $TOKEN"
+
+# ---------- Smart matching ----------
+
+echo "== T47 Find matching vehicles (expect 200; 503 if GEMINI_API_KEY is not set)"
+curl -s -m 60 -w "$STATUS" -X POST "$BASE/api/match" -H "$JSON" \
+  -d '{"commuteKm":60,"homeCharging":"no","drivingStyle":"highway","budget":60000,"passengers":"3-4","priority":"comfort","notes":"We have a dog and go camping in the summer"}'
+
+echo "== T48 Find matching vehicles without a commute (expect 400)"
+curl -s -m 60 -w "$STATUS" -X POST "$BASE/api/match" -H "$JSON" -d '{"homeCharging":"yes","drivingStyle":"city"}'
