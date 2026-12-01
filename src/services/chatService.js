@@ -17,6 +17,7 @@ Pages of the website. Link to them using exactly these paths, and never mention 
 - /cart: the shopping cart, where quantities can be changed and vehicles removed. Customers must be logged in.
 - /checkout: enter a shipping address and card details to place an order. Card details are never stored.
 - /account: the customer's name, saved shipping address (which can be changed there) and order history, including orders whose payment was denied, plus the customer's test drives, which can be cancelled there.
+- /match: Find my match, where customers answer a few questions about how they drive (daily distance, home charging, passengers, budget and what matters most) and AI picks the 3 vehicles that suit them best. Suggest it to customers who aren't sure which vehicle to choose.
 - /login and /register: log in, or create an account. A shipping address can be saved afterwards on the account page.
 
 Current inventory (JSON):
