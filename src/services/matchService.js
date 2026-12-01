@@ -3,6 +3,7 @@ import { GEMINI_URL } from './chatService.js';
 
 const INSTRUCTIONS = `You match customers of WattWay Auto, an online store for electric vehicles, with the vehicles that suit them best.
 From the vehicles below, choose the 3 that best fit the customer (or all of them if there are fewer than 3), best match first.
+Every vehicle below can cover the customer's daily commute on one charge. Prefer more spare range when they can't charge at home or drive mostly on the highway.
 Weigh the customer's daily commute against each vehicle's range, whether they can charge at home, and how they drive.
 When given, also weigh how many passengers they carry, what matters most to them, and their notes.
 You may use what you know about each model (such as seating, comfort and performance), but don't state exact figures you aren't sure of.
@@ -20,7 +21,7 @@ const RESPONSE_SCHEMA = {
   },
 };
 
-const DRIVING_STYLES = { city: 'in the city', highway: 'on the highway', rural: 'on rural roads', mixed: 'a mix of city and highway' };
+const DRIVING_STYLES = { city: 'in the city', highway: 'on the highway', rural: 'on rural roads', mixed: 'a mix of city, rural roads and highway' };
 const PRIORITIES = { comfort: 'comfort', performance: 'performance', cost: 'the lowest cost', emissions: 'the lowest emissions' };
 
 // the customer's answers as text for Gemini
@@ -41,9 +42,11 @@ function describe({ commuteKm, homeCharging, drivingStyle, budget, bodyType, pas
 export async function matchVehicles(criteria) {
   if (!process.env.GEMINI_API_KEY) return { problem: 'not_configured' };
 
-  // budget and body type are hard limits, so only vehicles that meet them are sent to Gemini
+  // range, budget and body type are hard limits, so only vehicles that meet them are sent to Gemini
   const inStock = await listVehicles({ available: true, bodyType: criteria.bodyType });
-  const vehicles = inStock.filter((vehicle) => criteria.budget === undefined || vehicle.price <= criteria.budget);
+  const vehicles = inStock.filter((vehicle) =>
+    vehicle.rangeKm >= criteria.commuteKm && (criteria.budget === undefined || vehicle.price <= criteria.budget)
+  );
   if (vehicles.length === 0) return { matches: [] };
 
   const response = await fetch(GEMINI_URL, {
@@ -63,13 +66,17 @@ export async function matchVehicles(criteria) {
   }
 
   const { candidates } = await response.json();
+  const text = candidates?.[0]?.content?.parts?.[0]?.text;
   let picks;
   try {
-    picks = JSON.parse(candidates?.[0]?.content?.parts?.[0]?.text);
+    picks = JSON.parse(text);
   } catch {
+    picks = null;
+  }
+  if (!Array.isArray(picks)) {
+    console.error('Gemini did not return a list of matches:', text ?? JSON.stringify(candidates?.[0] ?? null));
     return { problem: 'unavailable' };
   }
-  if (!Array.isArray(picks)) return { problem: 'unavailable' };
 
   // keep only ids that were sent, in Gemini's order
   const matches = [];

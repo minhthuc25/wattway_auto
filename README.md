@@ -37,7 +37,7 @@ All are optional (the API runs locally without any of them).
 To set them before starting the server:
 
 ```bash
-GEMINI_API_KEY='<your key>'
+export GEMINI_API_KEY='<your key>'
 ```
 
 ## Endpoints
@@ -213,7 +213,7 @@ The reply is in `data.reply`. If the chatbot can't be reached, the response is `
 
 ### Parameters for Smart Matching
 
-Vehicles that are sold out, over the budget or of another body type are left out first. Gemini then picks up to 3 of the rest.
+Vehicles that are sold out, can't cover `commuteKm` on one charge, are over the budget or are of another body type are left out first. Gemini then picks up to 3 of the rest.
 
 | Parameter | Values |
 |---|---|
