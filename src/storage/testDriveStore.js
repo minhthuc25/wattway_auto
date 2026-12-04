@@ -19,6 +19,17 @@ export async function getTestDrive(id) {
   return rows[0] ?? null;
 }
 
+// only the times, so customers can't see who booked them
+export async function listBookedSlots(vehicleId) {
+  const { rows } = await db.query(
+    `SELECT scheduled_at AS "scheduledAt" FROM test_drives
+     WHERE vehicle_id = $1 AND status = 'SCHEDULED' AND scheduled_at > now()
+     ORDER BY scheduled_at`,
+    [vehicleId]
+  );
+  return rows.map((row) => row.scheduledAt);
+}
+
 export async function hasScheduledTestDrive(userId, vehicleId) {
   const { rows } = await db.query(
     `SELECT EXISTS (

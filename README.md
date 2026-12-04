@@ -58,6 +58,7 @@ export GEMINI_API_KEY='<your key>'
 | GET | `/api/vehicles/:id/savings?kmPerYear=value` | Public | Yearly cost and CO2 savings compared with a gas car |
 | GET | `/api/vehicles/:id/reviews` | Public | Get a vehicle's reviews and average ratings |
 | POST | `/api/vehicles/:id/reviews` | Verified owner | Review a vehicle you have purchased |
+| GET | `/api/vehicles/:id/booked-slots` | Public | Times already booked for test drives of a vehicle |
 | GET | `/api/cart` | Logged in | Get your cart |
 | POST | `/api/cart/items` | Logged in | Add a vehicle to your cart |
 | PATCH | `/api/cart/items/:vehicleId` | Logged in | Change the quantity of a vehicle in your cart |
@@ -195,6 +196,8 @@ The payment system is a mock: every third request is denied, counting from when 
 ### Parameters for Test Drives
 
 Test drives are booked in one-hour slots, and each vehicle can have one test drive per slot. A customer can have one scheduled test drive per vehicle. A taken slot or a second booking returns `409`. Sold-out vehicles can still be test-driven. Cancelling frees the slot and allows a new booking.
+
+`GET /api/vehicles/:id/booked-slots` lists the upcoming slots that are already booked for a vehicle, as `scheduledAt` times only, so the booking form can hide them without showing who booked them.
 
 | Parameter | Values |
 |---|---|
