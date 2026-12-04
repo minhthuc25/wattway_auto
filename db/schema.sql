@@ -63,6 +63,8 @@ CREATE TABLE IF NOT EXISTS orders (
   created_at           TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS tax INTEGER NOT NULL DEFAULT 0 CHECK (tax >= 0);
+
 -- A permanent record of order items, data remains unchanged if vehicles are updated/deleted
 CREATE TABLE IF NOT EXISTS order_items (
   order_id    INTEGER NOT NULL REFERENCES orders (id) ON DELETE CASCADE,

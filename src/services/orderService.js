@@ -3,6 +3,7 @@ import { lockCartItems, deleteCartItems } from '../storage/cartStore.js';
 import { createOrder, addOrderItem, getOrder } from '../storage/orderStore.js';
 import { decreaseVehicleStock } from '../storage/vehicleStore.js';
 import { authorizePayment } from './paymentService.js';
+import { calculateTax } from './taxService.js';
 
 export async function checkoutCart(userId, shipping, card) {
   return db.transaction(async (tx) => {
@@ -15,8 +16,9 @@ export async function checkoutCart(userId, shipping, card) {
     }
 
     const status = authorizePayment(card) ? 'PROCESSED' : 'DENIED';
-    const total = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
-    const orderId = await createOrder(userId, status, total, shipping, tx);
+    const subtotal = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
+    const tax = calculateTax(subtotal, shipping.province);
+    const orderId = await createOrder(userId, status, subtotal + tax, tax, shipping, tx);
 
     // denied orders are still saved, but leave the stock and cart alone
     for (const item of items) {

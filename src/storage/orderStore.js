@@ -1,7 +1,7 @@
 import { db } from './db.js';
 import { SHIPPING_OBJECT, shippingValues } from './userStore.js';
 
-const ORDER_FIELDS = `id, status, total, created_at AS "createdAt", ${SHIPPING_OBJECT} AS shipping`;
+const ORDER_FIELDS = `id, status, total, tax, created_at AS "createdAt", ${SHIPPING_OBJECT} AS shipping`;
 
 async function withItems(order, tx) {
   const { rows } = await tx.query(
@@ -55,11 +55,11 @@ export async function getSalesReport(year) {
   return rows;
 }
 
-export async function createOrder(userId, status, total, shipping, tx) {
+export async function createOrder(userId, status, total, tax, shipping, tx) {
   const { rows } = await tx.query(
-    `INSERT INTO orders (user_id, status, total, shipping_street, shipping_city, shipping_province, shipping_country, shipping_postal_code)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING id`,
-    [userId, status, total, ...shippingValues(shipping)]
+    `INSERT INTO orders (user_id, status, total, tax, shipping_street, shipping_city, shipping_province, shipping_country, shipping_postal_code)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING id`,
+    [userId, status, total, tax, ...shippingValues(shipping)]
   );
   return rows[0].id;
 }
