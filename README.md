@@ -1,6 +1,6 @@
 # York University - EECS 4413 - Group G - WattWay Auto API
 
-The back end of WattWay Auto, an online store for new and used electric vehicles. It is an Express.js REST API. Data is stored using PostgreSQL in an embedded PGlite database or a hosted database.
+The back end of WattWay Auto, an online store for new and used electric vehicles. It is an Express.js REST API. Data is stored locally using PostgreSQL in an embedded PGlite database.
 
 ## Requirements
 
@@ -9,20 +9,31 @@ The back end of WattWay Auto, an online store for new and used electric vehicles
 
 ## Run locally
 
+### Suggested steps for local testing
+
+1. Install dependencies:
+
 ```bash
 npm install
+```
+
+2. Reset the local database to the original sample data. Stop the server first if it is running, then run:
+
+```bash
+npm run db:reset
+```
+
+The reset script removes `db/pgdata`, so the database will be recreated with the original seed data on the next start. Use this before testing repeatable flows or after changing an existing database table.
+
+3. Start the API:
+
+```bash
 npm run dev
 ```
 
 The API runs at `http://localhost:3000`.
 
-On first start the server creates the database in `db/pgdata`. Later starts reuse the same data and add any new tables.
-
-To go back to the original sample data, or after a change to an existing table, stop the server and run:
-
-```bash
-npm run db:reset
-```
+On later starts, the server reuses the existing local database data and adds any new tables. Do not run `npm run db:reset` while the server is running, because it may remove database files that are in use.
 
 ## Environment variables
 
@@ -30,8 +41,7 @@ All are optional (the API runs locally without any of them).
 
 | Variable | Purpose | Default |
 |---|---|---|
-| `DATABASE_URL` | Connection string of a hosted PostgreSQL database, e.g. Neon | Uses local database in `db/pgdata` |
-| `GEMINI_API_KEY` | Google AI Studio key for the chatbot and smart matching | Both return `503` if not configured, but everything else still works |
+| `GEMINI_API_KEY` | Google AI Studio key for the Gemini 3.1 Flash-Lite chatbot and smart matching | Both return `503` if not configured, but everything else still works |
 | `PORT` | Port the server listens on | `3000` |
 
 To set them before starting the server:
@@ -202,7 +212,9 @@ Returns `loanAmount`, `monthlyPayment` and `totalInterest`.
 
 ### Parameters for Chatbot
 
-The chatbot knows the current inventory and the website's pages, and links to them in its responses. Sending the earlier messages as `history` lets it answer follow-up questions.
+The chatbot knows the current inventory and the website's pages, and may link to vehicles or pages in its responses. It only uses inventory data returned by the API and does not recommend sold-out vehicles; duplicate make/model vehicles are identified by year and condition. It stays within EV, store and website topics. Responses are short, friendly plain text; Markdown and bullet symbols are not used, while internal links use the site's paths.
+
+Sending the earlier messages as `history` lets it answer follow-up questions. Gemini requests time out after 20 seconds and are treated as unavailable if they fail or return no usable reply.
 
 | Parameter | Values |
 |---|---|
