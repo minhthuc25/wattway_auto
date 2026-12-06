@@ -68,6 +68,7 @@ export GEMINI_API_KEY='<your key>'
 | GET | `/api/vehicles/:id/savings?kmPerYear=value` | Public | Yearly cost and CO2 savings compared with a gas car |
 | GET | `/api/vehicles/:id/reviews` | Public | Get a vehicle's reviews and average ratings |
 | POST | `/api/vehicles/:id/reviews` | Verified owner | Review a vehicle you have purchased |
+| GET | `/api/vehicles/:id/booked-slots` | Public | Times already booked for test drives of a vehicle |
 | GET | `/api/cart` | Logged in | Get your cart |
 | POST | `/api/cart/items` | Logged in | Add a vehicle to your cart |
 | PATCH | `/api/cart/items/:vehicleId` | Logged in | Change the quantity of a vehicle in your cart |
@@ -91,7 +92,9 @@ Registering takes `username`, `password` (at least 8 characters), `firstName` an
 
 | Parameter | Values |
 |---|---|
-| `defaultShipping.street`, `defaultShipping.city`, `defaultShipping.province`, `defaultShipping.country`, `defaultShipping.postalCode` | Text, all required if an address is given |
+| `defaultShipping.street`, `defaultShipping.city`, `defaultShipping.postalCode` | Text, all required if an address is given |
+| `defaultShipping.province` | A province or territory code: `AB`, `BC`, `MB`, `NB`, `NL`, `NS`, `NT`, `NU`, `ON`, `PE`, `QC`, `SK`, `YT` |
+| `defaultShipping.country` | `Canada` |
 
 Accounts without an address return `defaultShipping` as `null`.
 
@@ -167,14 +170,30 @@ Returns `items`, `itemCount` and `total`. A quantity above the available stock r
 
 ### Parameters for Checkout
 
-`POST /api/orders` needs a `shipping` object and a `card` object, all fields required. The shipping address is saved on the order; the card is never stored.
+`POST /api/orders` needs a `shipping` object and a `card` object, all fields required. The shipping address is saved on the order; the card is never stored. The store only ships within Canada.
 
 | Parameter | Values |
 |---|---|
-| `shipping.street`, `shipping.city`, `shipping.province`, `shipping.country`, `shipping.postalCode` | Text |
+| `shipping.street`, `shipping.city`, `shipping.postalCode` | Text |
+| `shipping.province` | A province or territory code: `AB`, `BC`, `MB`, `NB`, `NL`, `NS`, `NT`, `NU`, `ON`, `PE`, `QC`, `SK`, `YT` |
+| `shipping.country` | `Canada` |
 | `card.number` | 13 to 19 digits, no spaces |
 | `card.expiry` | `MM/YY`, not expired |
 | `card.cvv` | 3 or 4 digits |
+
+Sales tax is added for the shipping province, at the combined GST/HST and provincial rate, rounded to the dollar:
+
+| Province or territory | Tax |
+|---|---|
+| `AB`, `NT`, `NU`, `YT` | 5% |
+| `SK` | 11% |
+| `BC`, `MB` | 12% |
+| `ON` | 13% |
+| `NS` | 14% |
+| `QC` | 14.975% |
+| `NB`, `NL`, `PE` | 15% |
+
+Each order returns its `tax` and a `total` that includes it. The sales report's revenue does not include tax.
 
 The payment system is a mock: every third request is denied, counting from when the server started.
 
@@ -187,6 +206,8 @@ The payment system is a mock: every third request is denied, counting from when 
 ### Parameters for Test Drives
 
 Test drives are booked in one-hour slots, and each vehicle can have one test drive per slot. A customer can have one scheduled test drive per vehicle. A taken slot or a second booking returns `409`. Sold-out vehicles can still be test-driven. Cancelling frees the slot and allows a new booking.
+
+`GET /api/vehicles/:id/booked-slots` lists the upcoming slots that are already booked for a vehicle, as `scheduledAt` times only, so the booking form can hide them without showing who booked them.
 
 | Parameter | Values |
 |---|---|

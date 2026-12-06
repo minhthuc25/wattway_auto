@@ -1,6 +1,6 @@
 import { listVehicles } from '../storage/vehicleStore.js';
 
-export const GEMINI_URL ='https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite:generateContent';
+export const GEMINI_URL ='https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent';
 
 function instructions(vehicles) {
   return `You are the assistant for WattWay Auto, an online store that sells new and used electric vehicles.

@@ -1,3 +1,5 @@
+import { TAX_RATES } from '../services/taxService.js';
+
 function isObject(value) {
   return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
 }
@@ -8,6 +10,8 @@ function validateShipping(shipping, name) {
   for (const field of ['street', 'city', 'province', 'country', 'postalCode']) {
     if (typeof shipping[field] !== 'string' || !shipping[field].trim()) return `Missing required field: ${name}.${field}`;
   }
+  if (!Object.hasOwn(TAX_RATES, shipping.province)) return `${name}.province must be a Canadian province or territory code, e.g. "ON"`;
+  if (shipping.country !== 'Canada') return `${name}.country must be "Canada"`;
 
   return null;
 }

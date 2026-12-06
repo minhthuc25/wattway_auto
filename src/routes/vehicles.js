@@ -4,6 +4,7 @@ import { parseId } from '../middleware/parseId.js';
 import { calculateSavings } from '../services/calculatorService.js';
 import { getVehicleReviews, addVehicleReview } from '../services/reviewService.js';
 import { listVehicles, getVehicle, createVehicle, updateVehicle, deleteVehicle } from '../storage/vehicleStore.js';
+import { listBookedSlots } from '../storage/testDriveStore.js';
 import { recordVisitEvent } from '../storage/visitEventStore.js';
 import { validateListing, validateSavings, validateReview, validateVehicle } from '../validation/validators.js';
 
@@ -25,6 +26,14 @@ router.get('/:id', async (req, res) => {
 
   await recordVisitEvent(req.ip, vehicle.id, 'VIEW');
   res.json({ data: vehicle });
+});
+
+router.get('/:id/booked-slots', async (req, res) => {
+  const vehicle = await getVehicle(req.params.id);
+  if (!vehicle) return res.status(404).json({ error: 'Vehicle not found' });
+
+  const slots = await listBookedSlots(vehicle.id);
+  res.json({ data: slots, count: slots.length });
 });
 
 router.get('/:id/savings', async (req, res) => {
